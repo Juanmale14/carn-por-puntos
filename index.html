@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión del Carné de Convivencia</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 15px 15px 0 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab-content {
+            background: white;
+            border-radius: 0 0 15px 15px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            min-height: 500px;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .main-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .main-btn {
+            padding: 25px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-sumar {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .btn-restar {
+            background: linear-gradient(135deg, #f44336, #da190b);
+            color: white;
+        }
+
+        .main-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .form-container {
+            display: none;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 20px;
+            border-left: 5px solid #667eea;
+        }
+
+        .form-container.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        select, textarea {
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .export-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .export-btn {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-excel {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .btn-pdf {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+        }
+
+        .btn-clear {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            color: white;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .summary-table th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .summary-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .summary-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .summary-table tr:hover {
+            background: #e3f2fd;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            padding: 40px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .tipo-sumar {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .tipo-restar {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .main-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .export-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+<style type="text/css">
+.grande { font-size: 60px; }
+</style>
+<script>
+// Escribir aqui el código Javascript
+</script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Gestión del Carné de Convivencia</h1>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('tab-incidencia')">📝 Incidencia de Convivencia</button>
+            <button class="tab" onclick="showTab('tab-resumen')">📊 Resumen y Exportación</button>
+        </div>
+
+        <div class="tab-content">
+            <!-- Pestaña 1: Incidencia de Convivencia -->
+            <div id="tab-incidencia" class="tab-pane active">
+                <div class="main-buttons">
+                    <button class="main-btn btn-sumar" onclick="showForm('sumar')">
+                        ➕ Sumar puntos al carné de convivencia
+                    </button>
+                    <button class="main-btn btn-restar" onclick="showForm('restar')">
+                        ➖ Restar puntos del carné de convivencia
+                    </button>
+                </div>
+
+                <!-- Formulario Sumar -->
+                <div id="form-sumar" class="form-container">
+                    <h3 style="color: #28a745; margin-top: 0;">➕ Sumar Puntos</h3>
+                    <form id="sumar-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="grupo-sumar">Grupo:</label>
+                                <select id="grupo-sumar" required="">
+                                    <option value="">Seleccionar grupo</option>
+                                    <option value="1º ESO A">1º ESO A</option>
+                                    <option value="1º ESO B">1º ESO B</option>
+                                    <option value="1º ESO C">1º ESO C</option>
+                                    <option value="1º ESO D">1º ESO D</option>
+                                    <option value="2º ESO A">2º ESO A</option>
+                                    <option value="2º ESO B">2º ESO B</option>
+                                    <option value="2º ESO C">2º ESO C</option>
+                                    <option value="2º ESO D">2º ESO D</option>
+                                    <option value="3º ESO A">3º ESO A</option>
+                                    <option value="3º ESO B">3º ESO B</option>
+                                    <option value="3º ESO C">3º ESO C</option>
+                                    <option value="3º ESO D">3º ESO D</option>
+                                    <option value="4º ESO A">4º ESO A</option>
+                                    <option value="4º ESO B">4º ESO B</option>
+                                    <option value="4º ESO C">4º ESO C</option>
+                                    <option value="4º ESO D">4º ESO D</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="alumno-sumar">Alumna/o:</label>
+                                <select id="alumno-sumar" required="">
+                                    <option value="">Seleccionar alumna/o</option>
+                                    <option value="Alumna/o 1">Alumna/o 1</option>
+                                    <option value="Alumna/o 2">Alumna/o 2</option>
+                                    <option value="Alumna/o 3">Alumna/o 3</option>
+                                    <option value="Alumna/o 4">Alumna/o 4</option>
+                                    <option value="Alumna/o 5">Alumna/o 5</option>
+                                    <option value="Alumna/o 6">Alumna/o 6</option>
+                                    <option value="Alumna/o 7">Alumna/o 7</option>
+                                    <option value="Alumna/o 8">Alumna/o 8</option>
+                                    <option value="Alumna/o 9">Alumna/o 9</option>
+                                    <option value="Alumna/o 10">Alumna/o 10</option>
+                                    <option value="Alumna/o 11">Alumna/o 11</option>
+                                    <option value="Alumna/o 12">Alumna/o 12</option>
+                                    <option value="Alumna/o 13">Alumna/o 13</option>
+                                    <option value="Alumna/o 14">Alumna/o 14</option>
+                                    <option value="Alumna/o 15">Alumna/o 15</option>
+                                    <option value="Alumna/o 16">Alumna/o 16</option>
+                                    <option value="Alumna/o 17">Alumna/o 17</option>
+                                    <option value="Alumna/o 18">Alumna/o 18</option>
+                                    <option value="Alumna/o 19">Alumna/o 19</option>
+                                    <option value="Alumna/o 20">Alumna/o 20</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="puntos-sumar">Puntos:</label>
+                                <select id="puntos-sumar" required="">
+                                    <option value="">Seleccionar puntos</option>
+                                    <option value="1">1 punto</option>
+                                    <option value="2">2 puntos</option>
+                                    <option value="3">3 puntos</option>
+                                    <option value="4">4 puntos</option>
+                                    <option value="5">5 puntos</option>
+                                </select>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="motivo-sumar">Motivo:</label>
+                                <textarea id="motivo-sumar" placeholder="Describe el motivo de la suma de puntos..." required=""></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn">💾 GUARDAR INCIDENCIA</button>
+                    </form>
+                </div>
+
+                <!-- Formulario Restar -->
+                <div id="form-restar" class="form-container">
+                    <h3 style="color: #dc3545; margin-top: 0;">➖ Restar Puntos</h3>
+                    <form id="restar-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="grupo-restar">Grupo:</label>
+                                <select id="grupo-restar" required="">
+                                    <option value="">Seleccionar grupo</option>
+                                    <option value="1º ESO A">1º ESO A</option>
+                                    <option value="1º ESO B">1º ESO B</option>
+                                    <option value="1º ESO C">1º ESO C</option>
+                                    <option value="1º ESO D">1º ESO D</option>
+                                    <option value="2º ESO A">2º ESO A</option>
+                                    <option value="2º ESO B">2º ESO B</option>
+                                    <option value="2º ESO C">2º ESO C</option>
+                                    <option value="2º ESO D">2º ESO D</option>
+                                    <option value="3º ESO A">3º ESO A</option>
+                                    <option value="3º ESO B">3º ESO B</option>
+                                    <option value="3º ESO C">3º ESO C</option>
+                                    <option value="3º ESO D">3º ESO D</option>
+                                    <option value="4º ESO A">4º ESO A</option>
+                                    <option value="4º ESO B">4º ESO B</option>
+                                    <option value="4º ESO C">4º ESO C</option>
+                                    <option value="4º ESO D">4º ESO D</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="alumno-restar">Alumna/o:</label>
+                                <select id="alumno-restar" required="">
+                                    <option value="">Seleccionar alumna/o</option>
+                                    <option value="Alumna/o 1">Alumna/o 1</option>
+                                    <option value="Alumna/o 2">Alumna/o 2</option>
+                                    <option value="Alumna/o 3">Alumna/o 3</option>
+                                    <option value="Alumna/o 4">Alumna/o 4</option>
+                                    <option value="Alumna/o 5">Alumna/o 5</option>
+                                    <option value="Alumna/o 6">Alumna/o 6</option>
+                                    <option value="Alumna/o 7">Alumna/o 7</option>
+                                    <option value="Alumna/o 8">Alumna/o 8</option>
+                                    <option value="Alumna/o 9">Alumna/o 9</option>
+                                    <option value="Alumna/o 10">Alumna/o 10</option>
+                                    <option value="Alumna/o 11">Alumna/o 11</option>
+                                    <option value="Alumna/o 12">Alumna/o 12</option>
+                                    <option value="Alumna/o 13">Alumna/o 13</option>
+                                    <option value="Alumna/o 14">Alumna/o 14</option>
+                                    <option value="Alumna/o 15">Alumna/o 15</option>
+                                    <option value="Alumna/o 16">Alumna/o 16</option>
+                                    <option value="Alumna/o 17">Alumna/o 17</option>
+                                    <option value="Alumna/o 18">Alumna/o 18</option>
+                                    <option value="Alumna/o 19">Alumna/o 19</option>
+                                    <option value="Alumna/o 20">Alumna/o 20</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="puntos-restar">Puntos:</label>
+                                <select id="puntos-restar" required="">
+                                    <option value="">Seleccionar puntos</option>
+                                    <option value="1">1 punto</option>
+                                    <option value="2">2 puntos</option>
+                                    <option value="3">3 puntos</option>
+                                    <option value="4">4 puntos</option>
+                                    <option value="5">5 puntos</option>
+                                </select>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="motivo-restar">Motivo:</label>
+                                <textarea id="motivo-restar" placeholder="Describe el motivo de la resta de puntos..." required=""></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn">💾 GUARDAR INCIDENCIA</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Pestaña 2: Resumen y Exportación -->
+            <div id="tab-resumen" class="tab-pane">
+                <h2>📊 Resumen de Incidencias</h2>
+                
+                <div class="export-buttons">
+                    <button class="export-btn btn-excel" onclick="exportToCSV()">
+                        📊 Exportar en Excel/CSV
+                    </button>
+                    <button class="export-btn btn-pdf" onclick="exportToPDF()">
+                        📄 Exportar en PDF
+                    </button>
+                    <button class="export-btn btn-clear" onclick="clearData()">
+                        🗑️ LIMPIAR DATOS
+                    </button>
+                </div>
+
+                <div id="summary-container"><div class="no-data">📝 No hay incidencias registradas aún.</div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let incidencias = JSON.parse(localStorage.getItem('incidencias')) || [];
+
+        // Función para cambiar pestañas
+        function showTab(tabId) {
+            // Ocultar todas las pestañas
+            const tabPanes = document.querySelectorAll('.tab-pane');
+            tabPanes.forEach(pane => pane.classList.remove('active'));
+            
+            // Remover clase active de todos los tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Mostrar la pestaña seleccionada
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Si es la pestaña de resumen, actualizar el contenido
+            if (tabId === 'tab-resumen') {
+                updateSummary();
+            }
+        }
+
+        // Función para mostrar formularios
+        function showForm(tipo) {
+            const formSumar = document.getElementById('form-sumar');
+            const formRestar = document.getElementById('form-restar');
+            
+            if (tipo === 'sumar') {
+                formSumar.classList.add('active');
+                formRestar.classList.remove('active');
+            } else {
+                formRestar.classList.add('active');
+                formSumar.classList.remove('active');
+            }
+        }
+
+        // Función para guardar incidencia
+        function saveIncidencia(tipo, grupo, alumno, puntos, motivo) {
+            const incidencia = {
+                id: Date.now(),
+                tipo: tipo,
+                grupo: grupo,
+                alumno: alumno,
+                puntos: parseInt(puntos),
+                motivo: motivo,
+                fecha: new Date().toLocaleDateString('es-ES')
+            };
+            
+            incidencias.push(incidencia);
+            localStorage.setItem('incidencias', JSON.stringify(incidencias));
+            
+            // Mostrar mensaje de confirmación
+            alert(`✅ Incidencia guardada correctamente!\n\nTipo: ${tipo}\nGrupo: ${grupo}\nAlumna/o: ${alumno}\nPuntos: ${puntos}\nMotivo: ${motivo}`);
+        }
+
+        // Event listeners para los formularios
+        document.getElementById('sumar-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const grupo = document.getElementById('grupo-sumar').value;
+            const alumno = document.getElementById('alumno-sumar').value;
+            const puntos = document.getElementById('puntos-sumar').value;
+            const motivo = document.getElementById('motivo-sumar').value;
+            
+            saveIncidencia('Sumar', grupo, alumno, puntos, motivo);
+            
+            // Limpiar formulario
+            this.reset();
+        });
+
+        document.getElementById('restar-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const grupo = document.getElementById('grupo-restar').value;
+            const alumno = document.getElementById('alumno-restar').value;
+            const puntos = document.getElementById('puntos-restar').value;
+            const motivo = document.getElementById('motivo-restar').value;
+            
+            saveIncidencia('Restar', grupo, alumno, puntos, motivo);
+            
+            // Limpiar formulario
+            this.reset();
+        });
+
+        // Función para actualizar el resumen
+        function updateSummary() {
+            const container = document.getElementById('summary-container');
+            
+            if (incidencias.length === 0) {
+                container.innerHTML = '<div class="no-data">📝 No hay incidencias registradas aún.</div>';
+                return;
+            }
+            
+            let html = '<table class="summary-table">';
+            html += '<thead><tr><th>Fecha</th><th>Tipo</th><th>Grupo</th><th>Alumna/o</th><th>Puntos</th><th>Motivo</th></tr></thead>';
+            html += '<tbody>';
+            
+            incidencias.forEach(incidencia => {
+                const tipoClass = incidencia.tipo === 'Sumar' ? 'tipo-sumar' : 'tipo-restar';
+                html += `<tr>
+                    <td>${incidencia.fecha}</td>
+                    <td class="${tipoClass}">${incidencia.tipo === 'Sumar' ? '➕ Sumar' : '➖ Restar'}</td>
+                    <td>${incidencia.grupo}</td>
+                    <td>${incidencia.alumno}</td>
+                    <td>${incidencia.puntos}</td>
+                    <td>${incidencia.motivo}</td>
+                </tr>`;
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // Función para exportar a CSV
+        function exportToCSV() {
+            if (incidencias.length === 0) {
+                alert('⚠️ No hay datos para exportar.');
+                return;
+            }
+            
+            let csv = 'Fecha,Tipo,Grupo,Alumna/o,Puntos,Motivo\n';
+            
+            incidencias.forEach(incidencia => {
+                csv += `"${incidencia.fecha}","${incidencia.tipo}","${incidencia.grupo}","${incidencia.alumno}","${incidencia.puntos}","${incidencia.motivo}"\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `incidencias_convivencia_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert('📊 Archivo CSV descargado correctamente. Puedes abrirlo con Excel.');
+        }
+
+        // Función para exportar a PDF
+        function exportToPDF() {
+            if (incidencias.length === 0) {
+                alert('⚠️ No hay datos para exportar.');
+                return;
+            }
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Título
+            doc.setFontSize(18);
+            doc.text('Gestión del Carné de Convivencia', 20, 20);
+            
+            doc.setFontSize(12);
+            doc.text(`Fecha de exportación: ${new Date().toLocaleDateString('es-ES')}`, 20, 30);
+            
+            let y = 50;
+            
+            incidencias.forEach((incidencia, index) => {
+                if (y > 270) {
+                    doc.addPage();
+                    y = 20;
+                }
+                
+                doc.setFontSize(10);
+                doc.text(`${index + 1}. ${incidencia.fecha} - ${incidencia.tipo} - ${incidencia.grupo}`, 20, y);
+                y += 7;
+                doc.text(`   Alumna/o: ${incidencia.alumno} | Puntos: ${incidencia.puntos}`, 20, y);
+                y += 7;
+                doc.text(`   Motivo: ${incidencia.motivo}`, 20, y);
+                y += 15;
+            });
+            
+            doc.save(`incidencias_convivencia_${new Date().toISOString().split('T')[0]}.pdf`);
+            alert('📄 Archivo PDF descargado correctamente.');
+        }
+
+        // Función para limpiar datos
+        function clearData() {
+            if (confirm('⚠️ ¿Estás seguro de que quieres eliminar todos los datos? Esta acción no se puede deshacer.')) {
+                incidencias = [];
+                localStorage.removeItem('incidencias');
+                updateSummary();
+                alert('🗑️ Todos los datos han sido eliminados correctamente.');
+            }
+        }
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            updateSummary();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98735230542446f4',t:'MTc1OTIzMTEyMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><iframe height="1" width="1" style="position: absolute; top: 0px; left: 0px; border: medium; visibility: hidden;"></iframe>
+
+
+</body></html>
